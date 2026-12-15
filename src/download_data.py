@@ -70,19 +70,73 @@ def download_candles(ticker, series, start_ts, end_ts, interval):
     return {"ticker": ticker, "candlesticks": [rows[t] for t in sorted(rows)]}
 
 
+# Yahoo serves intraday bars only for a rolling window counted back from today:
+# interval -> (days available, days per request). 1-minute requests are capped at 8 days.
+YAHOO_INTRADAY = {"1m": (30, 7), "5m": (60, 60), "60m": (730, 730)}
+
+
+def download_yahoo_intraday(tickers=("IWM", "SPY", "QQQ")):
+    """Save every intraday ETF bar Yahoo still serves, including pre-market and after-hours bars.
+
+    The window moves forward each day, so each run gets its own data/raw/etf_intraday/<UTC date>/
+    folder and earlier runs are kept. build_parquet.py merges all of them.
+    """
+    now = int(time.time())
+    folder = RAW / "etf_intraday" / datetime.fromtimestamp(now, timezone.utc).strftime("%Y-%m-%d")
+    folder.mkdir(parents=True, exist_ok=True)
+    log = []
+    for ticker in tickers:
+        for interval, (days, per_request) in YAHOO_INTRADAY.items():
+            start = now - days * 86400 + 3600  # an hour inside the limit
+            responses = []
+            for lo in range(start, now, per_request * 86400):
+                hi = min(lo + per_request * 86400, now)
+                url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
+                       f"?period1={lo}&period2={hi}&interval={interval}&includePrePost=true")
+                responses.append(dict(url=url, chart=get_json(url)["chart"]))
+                time.sleep(.5)
+            obj = dict(ticker=ticker, interval=interval, retrieved_at_unix=now,
+                       retrieved_at_utc=datetime.fromtimestamp(now, timezone.utc).isoformat(), responses=responses)
+            path = folder / f"{ticker.lower()}_{interval}.json"
+            payload = (json.dumps(obj) + "\n").encode()
+            path.write_bytes(payload)
+            bars = sum(len(r["chart"]["result"][0].get("timestamp", [])) for r in responses)
+            log.append(dict(file=str(path.relative_to(RAW)), requests=len(responses), bars=bars,
+                            sha256=hashlib.sha256(payload).hexdigest()))
+            print("Downloaded", path.relative_to(RAW), bars, "bars", flush=True)
+    return log
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--intraday-only", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--intraday-only", action="store_true")
+    mode.add_argument("--only", nargs="+", metavar="FILE",
+                      help="download only these daily source files, e.g. qqq_daily.json; "
+                           "other raw files and the intraday examples are left untouched")
+    mode.add_argument("--yahoo-intraday", action="store_true",
+                      help="download only the IWM, SPY and QQQ 1-minute, 5-minute and hourly bars Yahoo "
+                           "still serves into a new dated folder; nothing else is touched")
     args = parser.parse_args()
     RAW.mkdir(parents=True, exist_ok=True)
+    if args.yahoo_intraday:
+        log = download_yahoo_intraday()
+        (ROOT / "data/metadata/latest_download.json").write_text(json.dumps({"retrieved_at_utc": datetime.now(timezone.utc).isoformat(), "files": log}, indent=2))
+        return
     source = "https://kalshi-and-the-rise-of-macro-markets.s3.amazonaws.com"
     sources = {
         "daily_moments_fed_levels.csv": source + "/daily_moments_data/daily_moments_fed_levels.csv",
         "fama_french_daily.zip": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_5_Factors_2x3_daily_CSV.zip",
         "fred_daily.zip": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2,DGS10,VIXCLS&cosd=2021-12-01&coed=2026-11-03",
     }
-    for ticker in ["IWM", "SPY"]:
+    # QQQ (Invesco QQQ Trust, Nasdaq-100) uses the same Yahoo chart endpoint and window as IWM and SPY.
+    for ticker in ["IWM", "SPY", "QQQ"]:
         sources[ticker.lower() + "_daily.json"] = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?period1=1638316800&period2=1793743200&interval=1d&events=div%2Csplits"
+    if args.only:
+        unknown = sorted(set(args.only) - set(sources))
+        if unknown:
+            parser.error(f"unknown file(s) {', '.join(unknown)}; choose from {', '.join(sources)}")
+        sources = {name: sources[name] for name in args.only}
     log = []
     if not args.intraday_only:
         for name, url in sources.items():
@@ -91,7 +145,7 @@ def main():
             log.append(dict(file=name, url=url, sha256=hashlib.sha256(payload).hexdigest()))
             print("Downloaded", name, flush=True)
     start = int(datetime(2023, 6, 13, tzinfo=timezone.utc).timestamp())
-    for interval in (1, 60):
+    for interval in ((1, 60) if not args.only else ()):
         obj = download_candles("FED-23JUN-T5.25", "FED", start, start + 86400, interval)
         name = f"kalshi_{interval}m_example.json"
         payload = (json.dumps(obj, indent=2) + "\n").encode()

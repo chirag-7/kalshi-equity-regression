@@ -1,17 +1,59 @@
 {
-  "retrieved_at_utc": "2026-11-19T07:58:21.254876+00:00",
+  "retrieved_at_utc": "2026-12-14T21:06:21.242941+00:00",
   "files": [
     {
-      "file": "kalshi_1m_example.json",
-      "interval_minutes": 1,
-      "candles": 70,
-      "sha256": "d4606aadd20830fe6c0bfc14e0f07910b125bec622ae76629028223aa03f4ed1"
+      "file": "etf_intraday/2026-12-14/iwm_1m.json",
+      "requests": 5,
+      "bars": 14429,
+      "sha256": "604e7832932a889ebf30eb67055120dc693ea1c5df706c1fb7bbe2e948ca356c"
     },
     {
-      "file": "kalshi_60m_example.json",
-      "interval_minutes": 60,
-      "candles": 13,
-      "sha256": "1a822e82b854c0e4e4fd9f39afb3ee7b6fa119280870864e2b28d58a55576636"
+      "file": "etf_intraday/2026-12-14/iwm_5m.json",
+      "requests": 1,
+      "bars": 7185,
+      "sha256": "99f1c1296003cd72e2121e2f831a1778a3a099ac06bf1c2d1eaf2ce4271bcd61"
+    },
+    {
+      "file": "etf_intraday/2026-12-14/iwm_60m.json",
+      "requests": 1,
+      "bars": 8294,
+      "sha256": "f055a808b95eaced8b65683fdf8af2dbe080f7d053c42a9eeba7c4f7598f8c6a"
+    },
+    {
+      "file": "etf_intraday/2026-12-14/spy_1m.json",
+      "requests": 5,
+      "bars": 17960,
+      "sha256": "dfae5b24c7d9c0260db4dbf7a95e85131633f876d07628d8bbc3fba118d06fd9"
+    },
+    {
+      "file": "etf_intraday/2026-12-14/spy_5m.json",
+      "requests": 1,
+      "bars": 7344,
+      "sha256": "3ff3e1699aad5d4d838ce91d7d6aab01e726715b089c6820d4637c0eee19e3cb"
+    },
+    {
+      "file": "etf_intraday/2026-12-14/spy_60m.json",
+      "requests": 1,
+      "bars": 8294,
+      "sha256": "66b6cf498aff8cff8a96e2577fa1266870c863fd43af4b0a79d20d614ecf204a"
+    },
+    {
+      "file": "etf_intraday/2026-12-14/qqq_1m.json",
+      "requests": 5,
+      "bars": 18384,
+      "sha256": "676bd3f1185ae5231a925819115a17d6c234b1fe84554932a876f10804f1c057"
+    },
+    {
+      "file": "etf_intraday/2026-12-14/qqq_5m.json",
+      "requests": 1,
+      "bars": 7448,
+      "sha256": "842f9defbfed37d24ee11dc4b57f303f31d41f9103ec9279257c46beffd5483f"
+    },
+    {
+      "file": "etf_intraday/2026-12-14/qqq_60m.json",
+      "requests": 1,
+      "bars": 8266,
+      "sha256": "d7e0f9d6c61555093abe87f442c7969c952d83a2dd76c58d35448e6f87dad1d5"
     }
   ]
 }

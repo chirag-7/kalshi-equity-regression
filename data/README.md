@@ -44,6 +44,37 @@ For model 4, the interaction is `kalshi_easing_bps * cpi_day`. A positive C mean
 
 Intraday columns include the contract ticker, interval length in minutes, Unix candle-end timestamp, UTC and New York timestamps, YES trade price, YES bid, YES ask, volume and a `has_trade` flag. Prices are in dollars per $1 payout: 0.20 means 20 cents. A missing candle is not a zero price change. Candle intervals describe the sampling frequency, not continuous trading activity.
 
+## Parquet tables
+
+[`parquet/`](parquet/) holds all the project data in eight tables, built by `python src/build_parquet.py` from the raw and prepared files. Read one with `pd.read_parquet("data/parquet/etf_daily.parquet")`. Dates load as datetimes, and the intraday times keep their UTC and New York time zones. Values are unchanged from the source files, with one exception: both intraday tables stamp each bar or candle with its start time. Kalshi stamps candles with their end time, as the raw JSON and the minute and hourly CSVs still do, so the Parquet table subtracts `interval_minutes`.
+
+| File | One row per | Contents |
+| --- | --- | --- |
+| `etf_daily.parquet` | date and ticker | IWM, SPY and QQQ open, high, low, close, `adj_close`, `volume` and cash `dividend` on the ex-date (0 otherwise), 1 December 2021 to 3 November 2026 |
+| `etf_intraday.parquet` | ticker, bar size and bar start | IWM, SPY and QQQ 1-minute, 5-minute and hourly Yahoo bars, including pre-market and after-hours trading: `interval_minutes`, `bar_start_utc`, `bar_start_et`, `session` (`pre`, `regular` or `post`), open, high, low, close, `volume` and `retrieved_at_utc`; see below |
+| `market_daily.parquet` | date | FRED `DGS2`, `DGS10` and `VIXCLS` with the French `Mkt-RF`, `SMB`, `HML`, `RMW`, `CMA` and `RF` (percent). Full downloaded history from 1962; a series is blank on dates its source does not cover |
+| `kalshi_daily.parquet` | date and meeting contract | The daily moments (`daily_volume`, `mean`, `median`, `mode`, `skewness`, `kurtosis`, `variance`) with outcome probabilities `prob_-0.25` to `prob_6.50`, in percent (each row sums to 100; blank outside a contract's range) |
+| `kalshi_intraday_example.parquet` | candle | The minute and hourly examples together; `interval_minutes` tells them apart. Each candle is stamped with its start time, `bar_start_utc` and `bar_start_et`, like `etf_intraday` |
+| `daily_eda_candidate.parquet` | candidate date | The preliminary daily project dataset above, with the same columns |
+| `candidate_dates_audit.parquet` | candidate date | The original feasibility audit from `raw/candidate_dates.json` |
+| `event_calendar.parquet` | date and event | FOMC decision and CPI release dates with their official source URL |
+
+The parquet files replace no CSV: the CSVs and raw downloads stay as the citable sources.
+
+QQQ (Invesco QQQ Trust, which tracks the Nasdaq-100) was added on 13 December 2026 from the same Yahoo Finance endpoint and date window as IWM and SPY. It is only in `etf_daily.parquet` and `raw/qqq_daily.json`; the daily project dataset and the report still use IWM and SPY only.
+
+### Intraday ETF bars
+
+Yahoo serves intraday history only for a window counted back from the download date: 1-minute bars for 30 days, 5-minute bars for 60 days and hourly bars for 730 days. The first download, on 14 December 2026, has 1-minute bars from 16 November 2026, 5-minute bars from 15 October 2026 and hourly bars from 16 December 2024. Only the hourly bars overlap the project period, from 16 December 2024 to 30 September 2026. Each `python src/download_data.py --yahoo-intraday` run is saved in its own `raw/etf_intraday/<date>/` folder, so running it again later extends the minute history instead of replacing it. Run `python src/build_parquet.py` afterwards to update the table. Where runs overlap, the table keeps the later download.
+
+- Times are bar start times. Pre-market runs from 4:00 to 9:30 New York time and after-hours trading from 16:00 to 20:00. Hourly bars stop at session boundaries, so the 9:00 and 15:30 bars cover 30 minutes.
+- CPI is released at 8:30, before the open, so the first equity reaction is in the pre-market bars.
+- Yahoo reports zero volume for pre-market and after-hours bars. Their prices are real trades, but the volume is not.
+- Highs and lows outside regular hours include stray trades far from the market. About 21% of hourly after-hours bars have a high or low more than 1% beyond their open and close, up to 29% away, against 0.6% of regular-session bars. A few closes are affected too: 26 of about 33,000 pre-market and after-hours 1-minute closes are more than 1% from the bars around them. Use closes, and check extended-hours prices against neighboring bars.
+- A missing minute means Yahoo recorded no trade; it is not an unchanged price. IWM has fewer bars outside regular hours than SPY and QQQ.
+- Prices are not adjusted for dividends. Use the `dividend` column of `etf_daily.parquet` for returns across an ex-dividend date.
+- Yahoo has no 12:30 to 13:00 hourly bar on early-close days, and only one or two regular-session hourly bars on 30 January 2026. On about 99% of ticker-days, the last regular-session hourly close is within 0.1% of the daily close.
+
 ## Source downloads and provenance
 
 `raw/` contains the collected daily Kalshi moments and distributions, original IWM and SPY responses, FRED and French ZIP archives, and minute/hourly Kalshi API responses. The source daily collection was obtained on 4 November 2026; the intraday examples were downloaded on 19 November 2026. These are the existing snapshots used for the description, not a new update through today's date.

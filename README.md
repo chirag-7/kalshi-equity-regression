@@ -20,6 +20,7 @@ The collected data is included in this repository. Open a file below and use **D
 | [Kalshi hourly example](data/processed/kalshi_60m_example.csv) | The same contract at hourly frequency |
 | [Full collected Kalshi daily expectations](data/raw/daily_moments_fed_levels.csv) | 7,657 source date-and-meeting observations |
 | [Full collected Kalshi daily distributions](data/raw/daily_distributions_fed_levels.csv) | Source distributions across potential rate outcomes |
+| [All data as Parquet](data/parquet/) | Eight tables, including IWM, SPY and QQQ (Nasdaq-100) daily prices and their 1-minute, 5-minute and hourly bars; see the data guide |
 
 See the [data guide and column definitions](data/README.md). The minute and hourly files are verified examples for one contract and one requested day, not a full intraday history of every Fed contract. The daily project dataset remains preliminary pending timestamp alignment and quote-quality checks.
 
@@ -62,8 +63,10 @@ See [the methodology](docs/methodology.md) for units, formulas, timing rules, te
 config/                 Team details and official announcement calendar
 data/raw/               Collected source files included in the repository
 data/processed/         Ready-to-open CSVs and intraday examples
+data/parquet/           All the data consolidated into eight Parquet tables
 data/metadata/          Source URLs, frozen-file hashes and sample counts
 docs/                   Methodology and references
+notebooks/              Data tour: every dataset with raw samples (explore_data.ipynb)
 reports/                Word and Markdown project description
 reports/figures/         Four final plots
 reports/tables/          Descriptive statistics and comparison tables
@@ -82,6 +85,7 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python src/prepare_data.py
+python src/build_parquet.py
 python src/descriptive_analysis.py
 python src/build_description.py
 python -m unittest discover -s tests -v
@@ -89,7 +93,7 @@ python -m unittest discover -s tests -v
 
 `python src/download_data.py` is optional and only needed to fetch the inputs again. It uses public HTTP endpoints and needs no API key for the included examples. Source files can be updated or revised, so a later run need not be byte-identical to the frozen collection. Compare [`frozen_snapshot_manifest.json`](data/metadata/frozen_snapshot_manifest.json) and [`sample_summary.json`](data/metadata/sample_summary.json) before changing the reported numbers.
 
-To download only the minute and hourly example, run `python src/download_data.py --intraday-only`. Candle requests are divided into windows below the API's 5,000-period limit. The script reads the current historical cutoff to select the correct endpoint.
+To fetch one daily source without replacing the others, name it with `--only`; for example, `python src/download_data.py --only qqq_daily.json` downloads the QQQ (Nasdaq-100 ETF) prices. To add the latest Yahoo 1-minute, 5-minute and hourly bars for IWM, SPY and QQQ, run `python src/download_data.py --yahoo-intraday`, then `python src/build_parquet.py` to add them to the Parquet table; each run is saved in a new dated folder, so earlier downloads are kept. To download only the minute and hourly example, run `python src/download_data.py --intraday-only`. Candle requests are divided into windows below the API's 5,000-period limit. The script reads the current historical cutoff to select the correct endpoint.
 
 The final-model command is:
 
