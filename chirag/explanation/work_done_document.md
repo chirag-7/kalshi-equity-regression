@@ -22,7 +22,7 @@ My part repeats the team's small-cap analysis for the **technology sector** (`XL
 - **Cross-Check:** Zero missing or duplicate dates across `SPY`, `IWM`, `XLK`; recomputed `SPY` returns match `daily_eda_candidate.csv` within $1.8 \times 10^{-15}$; `meeting_date > date` holds for every row.
 - **Timestamp Caveat (`timestamp_aligned = False`):** The source Kalshi daily series uses **UTC days** rather than **16:00 ET equity closes**. All results are observational daily associations, not intraday-synchronized causal effects.
 
-### Factors & Model Choice (Why Not Fewer, Why Not More?)
+### Factors & Model Choice 
 - **Outcome:** $Y_t^{\text{tech}} = R_{XLK,t} - R_{SPY,t}$ (daily tech outperformance over the S&P 500, in percentage points).
 - **Controls:**
   - $M_t$ (`market_excess_pct`): Controls for tech's higher market beta relative to SPY.
