@@ -1,7 +1,7 @@
 # Chirag's Section — Technology Sector Analysis (STAT GU4205/GR5205)
 
 **Author:** Chirag Mahaveer Chivate (`cc5556`)  
-**Main Written Report / Findings:** [`explanation/work_done_document.md`](explanation/work_done_document.md)
+**Work Done Document:** [`explanation/work_done_document.md`](explanation/work_done_document.md)
 
 ---
 
@@ -11,20 +11,20 @@
 chirag/
 ├── README.md                          # This guide
 ├── explanation/
-│   └── work_done_document.md          # Complete write-up: overview, data/timestamp check, Models 1–4, diagnostics, MSPR & conclusion
+│   └── work_done_document.md          # Direct write-up: overview, data/timestamp check, Models 1–4, diagnostics (with Q-Q plot), MSPR & conclusion
 ├── code/
-│   └── tech_analysis.py               # Single self-contained script reproducing every table & figure
+│   └── tech_analysis.py               # Self-contained STAT GU4205/GR5205 OLS script reproducing every table & figure
 ├── data/
-│   ├── raw/                           # Frozen repo inputs + xlk_daily.json (Yahoo Finance, same window as IWM/SPY/QQQ)
+│   ├── raw/                           # Frozen repo inputs + xlk_daily.json (Yahoo Finance, same window as IWM/SPY)
 │   └── processed/
-│       ├── tech_daily_panel.csv       # Final 1,143-day matched panel (XLK, QQQ, SPY, IWM, Kalshi, controls, FF factors)
+│       ├── tech_daily_panel.csv       # Final 1,143-day matched panel (XLK, SPY, IWM, Kalshi, controls)
 │       └── etf_adjusted_prices_with_tech.csv
 └── results/
-    ├── tables/                        # All numbered CSV/JSON/TXT outputs (00 through 09 + OLS summaries)
-    └── figures/                       # 5 labeled, 200-DPI PNG figures ready for report & appendix
+    ├── tables/                        # Numbered CSV/JSON outputs (00–08) + full OLS summaries (ols_summary_model_1..4.txt)
+    └── figures/                       # 4 labeled, 200-DPI PNG figures (including 2×2 diagnostics with Normal Q-Q plot)
 ```
 
-## How to Reproduce Everything
+## How to Reproduce
 
 From inside `chirag/`:
 

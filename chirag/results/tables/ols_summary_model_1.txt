@@ -1,0 +1,27 @@
+                               OLS Regression Results                              
+===================================================================================
+Dep. Variable:     tech_relative_return_pp   R-squared:                       0.280
+Model:                                 OLS   Adj. R-squared:                  0.278
+Method:                      Least Squares   F-statistic:                     147.8
+Date:                     Tue, 22 Dec 2026   Prob (F-statistic):           6.91e-81
+Time:                             06:23:05   Log-Likelihood:                -1162.8
+No. Observations:                     1143   AIC:                             2334.
+Df Residuals:                         1139   BIC:                             2354.
+Df Model:                                3                                         
+Covariance Type:                 nonrobust                                         
+=====================================================================================
+                        coef    std err          t      P>|t|      [0.025      0.975]
+-------------------------------------------------------------------------------------
+const                 0.0114      0.020      0.574      0.566      -0.028       0.050
+market_excess_pct     0.4136      0.029     14.468      0.000       0.358       0.470
+yield2_change_bps     0.0023      0.003      0.805      0.421      -0.003       0.008
+vix_change_points     0.0345      0.019      1.852      0.064      -0.002       0.071
+==============================================================================
+Omnibus:                       64.352   Durbin-Watson:                   2.013
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):              220.054
+Skew:                          -0.144   Prob(JB):                     1.64e-48
+Kurtosis:                       5.130   Cond. No.                         11.5
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
