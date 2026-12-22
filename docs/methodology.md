@@ -2,7 +2,7 @@
 
 ## Research question
 
-Do revisions in Kalshi's expected Fed rate add explanatory information about small-cap returns relative to large-cap returns, beyond market returns, Treasury yields and VIX? Does the association change on CPI release days?
+Do revisions in Kalshi's expected Fed rate add explanatory information about relative equity returns — for **small-cap stocks** (`IWM` minus `SPY`) and **technology stocks** (`XLK` minus `SPY`) — beyond market returns, Treasury yields, and VIX? Does the association change on CPI release days?
 
 This is a contemporaneous observational study. It does not claim a causal policy effect or a forecast available before the return occurs.
 
@@ -10,7 +10,7 @@ This is a contemporaneous observational study. It does not claim a causal policy
 
 For trading day t:
 
-- Y is the adjusted IWM return minus the adjusted SPY return, in percentage points. Each ETF return is 100 times its adjusted price ratio minus 100. An index difference is not a pure size exposure: industries and other characteristics also differ.
+- $Y_t$ is the adjusted `IWM` return minus the adjusted `SPY` return, in percentage points (small-cap benchmark). For the technology-sector extension, $Y_t^{\text{tech}}$ is the adjusted `XLK` return minus the adjusted `SPY` return, in percentage points. Each ETF return is 100 times its adjusted price ratio minus 100. An index difference is not a pure size or sector exposure: industries and other characteristics also differ.
 - M is the Kenneth French market excess return in percent.
 - T is the change in the 2-year Treasury yield in basis points, using DGS2.
 - V is the change in VIX in index points, using VIXCLS.
@@ -26,7 +26,7 @@ The four nested models, always estimated on the same complete sample, are:
 
 Model 3 lets the intercept differ on CPI days. Model 4 also lets the Kalshi slope differ: eta on other days and eta + lambda on CPI days. The interaction test is lambda = 0. It is not a test that the return itself is zero. A CPI indicator is not the numerical inflation surprise.
 
-We test eta = 0 when moving from model 1 to 2; delta = 0 from 2 to 3; lambda = 0 from 3 to 4. For model 4, also report a confidence interval for eta + lambda. The added-term tests use clustered uncertainty, rather than an ordinary homoskedastic nested F test. Report changes in adjusted R squared as descriptive fit measures.
+We test $\eta = 0$ when moving from Model 1 to 2, $\delta = 0$ from Model 2 to 3, and $\lambda = 0$ from Model 3 to 4 using standard OLS $t$-tests and **General Linear $F$-tests (Extra Sums of Squares)**, plus a joint $F$-test from Model 1 to 4 ($H_0: \eta = \delta = \lambda = 0$). For Model 4, we also test the linear combination $\psi = \eta + \lambda = 0$ (total Kalshi slope on CPI days) with a 95% confidence interval. Compare nested models using **Adjusted $R^2$**, **Kutner $AIC_p$**, and **Mallows' $C_p$**.
 
 ## Why these controls
 
@@ -60,13 +60,16 @@ The minute example is an additional exploratory view around the CPI release. Its
 
 An hourly equity-return extension requires hourly IWM, SPY and comparable controls over exactly the same window. Daily DGS2 must not be repeated across hours and interpreted as an intraday yield change. CPI usually arrives at 08:30, before the 09:30 regular equity open, so premarket ETF prices would need a separate liquidity check. This extension is secondary; more bars do not create more independent CPI announcements or Fed meetings.
 
-## Estimation and robustness for the final report
+## Estimation, diagnostics, and validation (STAT GU4205/GR5205)
 
-Use OLS with uncertainty clustered by target meeting cycle; report the number of cycles. About 40 clusters limits precision, especially for interaction terms. Inspect residuals, serial dependence, heteroskedasticity, VIFs, leverage and Cook's distance. Compare with HAC uncertainty and, if practical, a wild cluster bootstrap. Use Huber regression to check coefficient sensitivity to extreme returns; its default standard errors do not correct serial dependence.
+Estimate Models 1–4 by standard ordinary least squares (OLS) on the exact same complete sample ($N = 1,143$ trading days, 40 FOMC meeting cycles, 54 CPI release days).
 
-Repeat after leaving out one meeting cycle at a time and after tightening liquidity filters. Compare an upward versus downward repricing interaction only as a pre-specified secondary question. Keep chronological validation as a stability check, using earlier data for estimation and later complete meeting cycles for validation. Same-day information in the test period does not make this a tradable ahead-of-time forecast. Do not randomly split minute bars.
+- **Diagnostics:** Inspect Residuals vs. Fitted, **Normal Q-Q plot**, and Scale-Location plots; test homoskedasticity with **Breusch-Pagan** and residual normality with **Shapiro-Wilk**; check multicollinearity via **VIF** for every predictor. Document whether any transformation of $Y$ is needed.
+- **Influential observations:** Compute leverage ($h_{ii}$), externally studentized residuals, **Cook's distance ($D_i$)**, **DFFITS**, and **DFBETAS**. Check whether excluding high-Cook's-$D$ days ($D_i > 4/n$) changes any hypothesis-test conclusions.
+- **Validation (MSPR vs. MSE):** Split chronologically by complete FOMC meeting cycles (e.g., first 32 cycles for training, last 8 cycles for testing — never randomly split time-series data) and compare out-of-sample **MSPR** against training **MSE** (alongside out-of-sample $R^2$ and test vs. train variance).
+- **Timing caveat:** Because the collected daily Kalshi series uses UTC days (`timestamp_aligned=False`) rather than synchronized 16:00 ET equity closes, results on the daily panel should be interpreted transparently as observational UTC-panel associations. An insignificant incremental Kalshi coefficient or interaction is a valid inferential result.
 
-No regressions have been fitted for this preliminary description. An insignificant incremental Kalshi coefficient or interaction is a valid eventual result.
+Completed technology-sector (`XLK - SPY`) results, diagnostics, and MSPR validation are in [`chirag/explanation/work_done_document.md`](../chirag/explanation/work_done_document.md).
 
 ## Economic motivation
 

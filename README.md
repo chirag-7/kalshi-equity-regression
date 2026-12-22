@@ -1,6 +1,6 @@
-# Kalshi rate expectations and small-cap relative returns
+# Kalshi rate expectations and relative equity returns
 
-A STAT GU4205/GR5205 linear regression project. We ask whether changes in Kalshi's expected Fed rate add information about IWM returns relative to SPY, beyond conventional market measures, and whether the association differs on CPI release days.
+A STAT GU4205/GR5205 linear regression project. We ask whether changes in Kalshi's expected Fed rate add information about relative equity returns — for **small-cap stocks (`IWM` vs. `SPY`)** and **technology stocks (`XLK` vs. `SPY`)** — beyond conventional market measures, and whether the association differs on CPI release days.
 
 **[Read the submitted project description (PDF)](reports/project_description.pdf)** *(earlier draft: [Markdown](reports/project_description.md) / [Word](reports/project_description.docx))* | **[Tech sector analysis (`chirag/`)](chirag/explanation/work_done_document.md)**.
 
@@ -27,13 +27,11 @@ See the [data guide and column definitions](data/README.md). The minute and hour
 
 The frozen daily collection was obtained on 4 November 2026. Its preliminary overlap contains **1,143 candidate dates, 40 Fed meeting targets and 54 CPI days**, from 2 December 2021 through 30 September 2026. Direct API downloads on 19 November 2026 also confirmed minute and hourly access for a June 2023 Fed contract.
 
-The mean absolute source rate revision is **2.18 basis points on CPI days versus 0.90 on other days**. These are descriptive numbers. The research archive uses UTC daily data and can carry forward old trades. Alignment with the equity close and quote-quality checks remain necessary before estimating the final return regressions. No return-regression results are presented here.
-
-**Before submission:** replace the four placeholder names and UNIs in [`config/team.json`](config/team.json). The assignment allows three to five team members. These details were not supplied when the draft was created.
+The mean absolute source rate revision is **2.18 basis points on CPI days versus 0.90 on other days**. The source Kalshi archive uses UTC daily data (`timestamp_aligned=False`) rather than synchronized 16:00 ET equity closes, so daily-panel regressions are interpreted as observational associations with this timing caveat explicitly noted. Completed technology-sector (`XLK - SPY`) descriptive statistics, Models 1–4 OLS results, diagnostics, and MSPR validation are in [`chirag/`](chirag/explanation/work_done_document.md).
 
 ## Four models
 
-Let Y be the adjusted IWM return minus the adjusted SPY return; M the market excess return; T the change in the 2-year Treasury yield; V the change in VIX; C a Kalshi easing revision; and D the CPI-day indicator.
+Let $Y$ be the adjusted `IWM` return minus the adjusted `SPY` return (or `XLK` minus `SPY` for the tech-sector extension); $M$ the market excess return; $T$ the change in the 2-year Treasury yield; $V$ the change in VIX; $C$ a Kalshi easing revision; and $D$ the CPI-day indicator.
 
 | Model | Added term | Question |
 | --- | --- | --- |
