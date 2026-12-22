@@ -3,7 +3,7 @@
 **Project:** Do Prediction Markets Capture Information Relevant to Equity Returns? Evidence from Kalshi's Federal Reserve Rate Expectations  
 **Course:** STAT GU4205 / GR5205 — Linear Regression Models (Fall 2026)  
 **Author:** Chirag Mahaveer Chivate (`cc5556`)  
-**Assigned Scope:** Technology stocks — descriptive statistics and regression analysis (ready to integrate into the final report alongside Aanchal's small-cap analysis)  
+
 **Reproducible Code:** [`code/tech_analysis.py`](../code/tech_analysis.py)  
 **Processed Panel:** [`data/processed/tech_daily_panel.csv`](../data/processed/tech_daily_panel.csv)
 
