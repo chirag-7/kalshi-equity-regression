@@ -1,0 +1,10 @@
+{
+  "easing_pos_coef": 0.006202422217197938,
+  "easing_pos_se": 0.02022368848668299,
+  "easing_pos_p": 0.760710137468493,
+  "tightening_neg_coef": -0.02561287965833001,
+  "tightening_neg_se": 0.023645887194674885,
+  "tightening_neg_p": 0.285377724680919,
+  "diff_test_t": 1.0600531146559031,
+  "diff_test_p": 0.29564159289782044
+}
