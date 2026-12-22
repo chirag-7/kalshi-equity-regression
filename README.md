@@ -2,7 +2,7 @@
 
 A STAT GU4205/GR5205 linear regression project. We ask whether changes in Kalshi's expected Fed rate add information about IWM returns relative to SPY, beyond conventional market measures, and whether the association differs on CPI release days.
 
-**[Read the project description](reports/project_description.md)** or **[download the Word document](reports/project_description.docx)**.
+**[Read the submitted project description (PDF)](reports/project_description.pdf)** *(earlier draft: [Markdown](reports/project_description.md) / [Word](reports/project_description.docx))* | **[Tech sector analysis (`chirag/`)](chirag/explanation/work_done_document.md)**.
 
 The description includes the research question, collected-data description, descriptive statistics, four commented plots, four nested models and objectives. Figure 3 shows three dimensions: meeting horizon, revision magnitude and trading volume.
 
@@ -59,6 +59,7 @@ See [the methodology](docs/methodology.md) for units, formulas, timing rules, te
 ## Repository layout
 
 ```text
+chirag/                 Tech-sector (XLK / QQQ) data, code, results & work done document
 config/                 Team details and official announcement calendar
 data/raw/               Collected source files included in the repository
 data/processed/         Ready-to-open CSVs and intraday examples
