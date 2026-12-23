@@ -1,17 +1,230 @@
 {
-  "retrieved_at_utc": "2026-11-19T07:58:21.254876+00:00",
-  "files": [
+  "retrieved_at_utc": "2026-12-23T04:58:17.898077+00:00",
+  "runs": [
     {
-      "file": "kalshi_1m_example.json",
-      "interval_minutes": 1,
-      "candles": 70,
-      "sha256": "d4606aadd20830fe6c0bfc14e0f07910b125bec622ae76629028223aa03f4ed1"
+      "command": "python src/download_data.py --yahoo-intraday",
+      "retrieved_at_utc": "2026-12-23T04:44:24.558564+00:00",
+      "files": [
+        {
+          "file": "etf_intraday/2026-12-23/iwm_1m.json",
+          "requests": 5,
+          "bars": 14942,
+          "sha256": "a83f9c6d54fb1b85d0a22dc5c639b63b66329ef1ab0fa049044cde52741f6015"
+        },
+        {
+          "file": "etf_intraday/2026-12-23/iwm_5m.json",
+          "requests": 1,
+          "bars": 7101,
+          "sha256": "0d57116d1aaf51cb8bb479fdbd22e4cc5ac1de76bf3e5635150fa0948dc7306e"
+        },
+        {
+          "file": "etf_intraday/2026-12-23/iwm_60m.json",
+          "requests": 1,
+          "bars": 8313,
+          "sha256": "b679a0f4a78fc1bfdf0f145592a783832161b0357c906c4b3b4e973966c1798b"
+        },
+        {
+          "file": "etf_intraday/2026-12-23/spy_1m.json",
+          "requests": 5,
+          "bars": 19004,
+          "sha256": "120245872b9bf6c75f05dfe3ff0e9a35744df129f00aad143a40815d79a0d740"
+        },
+        {
+          "file": "etf_intraday/2026-12-23/spy_5m.json",
+          "requests": 1,
+          "bars": 7296,
+          "sha256": "ffb8173908e947957acc57d2ced0985ac38f145b1dd922df35c7a38bb7c69dcd"
+        },
+        {
+          "file": "etf_intraday/2026-12-23/spy_60m.json",
+          "requests": 1,
+          "bars": 8313,
+          "sha256": "ec5a0181cebdc12b670e2f1184bfd4e42ec56cac482b9c6f10ba299978763109"
+        },
+        {
+          "file": "etf_intraday/2026-12-23/qqq_1m.json",
+          "requests": 5,
+          "bars": 19486,
+          "sha256": "b048ac7cb3625c9ca53ce05cdee12256fcced5fffb3d2271ca280cb31c91f624"
+        },
+        {
+          "file": "etf_intraday/2026-12-23/qqq_5m.json",
+          "requests": 1,
+          "bars": 7401,
+          "sha256": "f21ce93774d898cfba55ba87d7f68208b2520d5b0639f14536e5f63cc0f21f5e"
+        },
+        {
+          "file": "etf_intraday/2026-12-23/qqq_60m.json",
+          "requests": 1,
+          "bars": 8285,
+          "sha256": "26e14f031ca44e0d71d91e458e4bdf7a2b64d7984ae207b918728e10ddcbe784"
+        },
+        {
+          "file": "etf_intraday/2026-12-23/xlk_1m.json",
+          "requests": 5,
+          "bars": 10819,
+          "sha256": "27b90d541c03cc2a1cd078ae811ccef3fe200d51edb62c1edd254ebe113e2bb7"
+        },
+        {
+          "file": "etf_intraday/2026-12-23/xlk_5m.json",
+          "requests": 1,
+          "bars": 5818,
+          "sha256": "bd2389e6d36d152b95ac918b2e3418ce619e4228963e54f6f71f668cecb17a62"
+        },
+        {
+          "file": "etf_intraday/2026-12-23/xlk_60m.json",
+          "requests": 1,
+          "bars": 8286,
+          "sha256": "bbbb87405becbc69837a6cbbda73e85a42095682d19afbd66d943abdd23103a8"
+        },
+        {
+          "file": "etf_intraday/2026-12-23/shy_1m.json",
+          "requests": 5,
+          "bars": 8447,
+          "sha256": "4de45388232fc21e866ba42f0d50319773fb653b1088f8409f267f0f8dc3c66f"
+        },
+        {
+          "file": "etf_intraday/2026-12-23/shy_5m.json",
+          "requests": 1,
+          "bars": 3785,
+          "sha256": "d280cece3739ce865f5603093ea16e182bd8916baa25de83b10e680955e5de2c"
+        },
+        {
+          "file": "etf_intraday/2026-12-23/shy_60m.json",
+          "requests": 1,
+          "bars": 7271,
+          "sha256": "258542118140944d406094e95b0cf4e4bf8a753d63e1889ac25c0640b8830b4c"
+        },
+        {
+          "file": "etf_intraday/2026-12-23/vixy_1m.json",
+          "requests": 5,
+          "bars": 10471,
+          "sha256": "40a250e4d2a04571843aae1bb7a09c4ff6ccef7df5d137a9b5ca873b0ea3f164"
+        },
+        {
+          "file": "etf_intraday/2026-12-23/vixy_5m.json",
+          "requests": 1,
+          "bars": 5673,
+          "sha256": "cc965f552c385bd944523006b30f7e8a59425b13087614dc041a9fde49530fe9"
+        },
+        {
+          "file": "etf_intraday/2026-12-23/vixy_60m.json",
+          "requests": 1,
+          "bars": 8279,
+          "sha256": "322f9b51926d30082a43c7576ad70dfdc0a684dbd592110efff275bcec45de7d"
+        }
+      ]
     },
     {
-      "file": "kalshi_60m_example.json",
-      "interval_minutes": 60,
-      "candles": 13,
-      "sha256": "1a822e82b854c0e4e4fd9f39afb3ee7b6fa119280870864e2b28d58a55576636"
+      "command": "python src/download_data.py --kalshi-fed-candles",
+      "retrieved_at_utc": "2026-12-23T04:58:17.898077+00:00",
+      "files": [
+        {
+          "file": "kalshi_fed_candles/FED-25JAN.json.gz",
+          "markets": 10,
+          "minute_candles": 791,
+          "hourly_candles": 8747,
+          "sha256": "32dd1290edbe33a15a05d7e753ed25b291905739d030159445a5072c05d244dc"
+        },
+        {
+          "file": "kalshi_fed_candles/FED-25MAR.json.gz",
+          "markets": 11,
+          "minute_candles": 1066,
+          "hourly_candles": 4062,
+          "sha256": "78448c6e2bb93351d4358ad16064307ce13ee1365ae241d17caff59765b26e16"
+        },
+        {
+          "file": "kalshi_fed_candles/FED-25MAY.json.gz",
+          "markets": 11,
+          "minute_candles": 31892,
+          "hourly_candles": 6657,
+          "sha256": "8457bc566e66a8cb268720235e2e65a4df3bfbfb9dd1235782f508bf26a61aaa"
+        },
+        {
+          "file": "kalshi_fed_candles/FED-25JUN.json.gz",
+          "markets": 11,
+          "minute_candles": 30570,
+          "hourly_candles": 16580,
+          "sha256": "e9632bdcae266d9a858008aa8dfef687bb57ebfa4890d2a1ab27acb0f99ea0d2"
+        },
+        {
+          "file": "kalshi_fed_candles/FED-25JUL.json.gz",
+          "markets": 11,
+          "minute_candles": 34782,
+          "hourly_candles": 27558,
+          "sha256": "2470f26ef8da8801b0165458dfbab4e986ff1164f25fd4cc416a634fb5d160ee"
+        },
+        {
+          "file": "kalshi_fed_candles/FED-25SEP.json.gz",
+          "markets": 11,
+          "minute_candles": 53156,
+          "hourly_candles": 41284,
+          "sha256": "f3b24fd32902761e78f682f2fd1d8fe9f4f5fb1fc142c9911a196e8efa7cec80"
+        },
+        {
+          "file": "kalshi_fed_candles/FED-25OCT.json.gz",
+          "markets": 11,
+          "minute_candles": 30948,
+          "hourly_candles": 50758,
+          "sha256": "3f12137d1429bb02857c367eeccc24087892098e51bd4914284e897b3fe7f2a5"
+        },
+        {
+          "file": "kalshi_fed_candles/FED-25DEC.json.gz",
+          "markets": 11,
+          "minute_candles": 33868,
+          "hourly_candles": 59607,
+          "sha256": "d2e075ec6e8632cdb7536d5a6a1987e3a4bd3f546be2f4cbf431f093f95ecac1"
+        },
+        {
+          "file": "kalshi_fed_candles/KXFED-26JAN.json.gz",
+          "markets": 11,
+          "minute_candles": 34661,
+          "hourly_candles": 37557,
+          "sha256": "e85f21fb73c9a7978b5ae17eda0ee85cfb271e3769cf299476a60e80f2ea76b5"
+        },
+        {
+          "file": "kalshi_fed_candles/KXFED-26MAR.json.gz",
+          "markets": 11,
+          "minute_candles": 16186,
+          "hourly_candles": 41463,
+          "sha256": "dbe4e08396cd67be44ebb1e0bf15b671d029a66a6a9f42a4ce13ee6906127301"
+        },
+        {
+          "file": "kalshi_fed_candles/KXFED-26APR.json.gz",
+          "markets": 11,
+          "minute_candles": 20373,
+          "hourly_candles": 46138,
+          "sha256": "e126b99b62b565294e1dc577ac62fb5ff9981ab50c6bd228bc4273f2b0b8c569"
+        },
+        {
+          "file": "kalshi_fed_candles/KXFED-26JUN.json.gz",
+          "markets": 11,
+          "minute_candles": 17505,
+          "hourly_candles": 49655,
+          "sha256": "24c6da96920aeca2dd77aad869d32deda9e63dd4b8d377d672c416fe0e4900e2"
+        },
+        {
+          "file": "kalshi_fed_candles/KXFED-26JUL.json.gz",
+          "markets": 11,
+          "minute_candles": 39458,
+          "hourly_candles": 52438,
+          "sha256": "51f8b35abfc79dd982d984b0f24375b703ecca2de33c921a0e28b83626b0264c"
+        },
+        {
+          "file": "kalshi_fed_candles/KXFED-26SEP.json.gz",
+          "markets": 11,
+          "minute_candles": 55387,
+          "hourly_candles": 58568,
+          "sha256": "ee20343722466b8ccd388383d67a5d3ba01fb7d3ad45b1eac476a06751b0907f"
+        },
+        {
+          "file": "kalshi_fed_candles/KXFED-26OCT.json.gz",
+          "markets": 11,
+          "minute_candles": 16543,
+          "hourly_candles": 57231,
+          "sha256": "301b63fb061928d805ba89a7acb492ff51bd3354bbb9b8a59361590fe896e702"
+        }
+      ]
     }
   ]
 }

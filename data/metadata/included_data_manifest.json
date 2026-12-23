@@ -89,6 +89,11 @@
       "sha256": "1a822e82b854c0e4e4fd9f39afb3ee7b6fa119280870864e2b28d58a55576636"
     },
     {
+      "path": "data/raw/qqq_daily.json",
+      "bytes": 135431,
+      "sha256": "b7d04bf02115afa7c1aa543438a3f15ed1de9c790963b2e9bbbedfc07901b830"
+    },
+    {
       "path": "data/raw/spy_daily.json",
       "bytes": 135187,
       "sha256": "1f3086243733c4a6bee9bd5e0d8ab602962c7b5dc346dcaceeb911d3b8072531"
@@ -190,6 +195,230 @@
         "DGS2",
         "DGS10",
         "VIXCLS"
+      ]
+    },
+    {
+      "path": "data/parquet/etf_daily.parquet",
+      "bytes": 178910,
+      "sha256": "f7b0bcb03712167aca4b2e1b50c1768bb656b751362e04166464d1a199108ef4",
+      "rows": 3708,
+      "columns": [
+        "date",
+        "ticker",
+        "open",
+        "high",
+        "low",
+        "close",
+        "adj_close",
+        "volume",
+        "dividend"
+      ],
+      "sources": [
+        "data/raw/iwm_daily.json",
+        "data/raw/spy_daily.json",
+        "data/raw/qqq_daily.json"
+      ]
+    },
+    {
+      "path": "data/parquet/etf_intraday.parquet",
+      "bytes": 4755403,
+      "sha256": "b7ee55b7cd303cd87d0ed3229e6fe7c6d3abd0417e8f9c6722af44e562cddb0e",
+      "rows": 185271,
+      "columns": [
+        "ticker",
+        "interval_minutes",
+        "bar_start_utc",
+        "bar_start_et",
+        "session",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "retrieved_at_utc"
+      ],
+      "sources": [
+        "data/raw/etf_intraday/2026-12-14/iwm_1m.json",
+        "data/raw/etf_intraday/2026-12-14/iwm_5m.json",
+        "data/raw/etf_intraday/2026-12-14/iwm_60m.json",
+        "data/raw/etf_intraday/2026-12-14/qqq_1m.json",
+        "data/raw/etf_intraday/2026-12-14/qqq_5m.json",
+        "data/raw/etf_intraday/2026-12-14/qqq_60m.json",
+        "data/raw/etf_intraday/2026-12-14/spy_1m.json",
+        "data/raw/etf_intraday/2026-12-14/spy_5m.json",
+        "data/raw/etf_intraday/2026-12-14/spy_60m.json",
+        "data/raw/etf_intraday/2026-12-23/iwm_1m.json",
+        "data/raw/etf_intraday/2026-12-23/iwm_5m.json",
+        "data/raw/etf_intraday/2026-12-23/iwm_60m.json",
+        "data/raw/etf_intraday/2026-12-23/qqq_1m.json",
+        "data/raw/etf_intraday/2026-12-23/qqq_5m.json",
+        "data/raw/etf_intraday/2026-12-23/qqq_60m.json",
+        "data/raw/etf_intraday/2026-12-23/shy_1m.json",
+        "data/raw/etf_intraday/2026-12-23/shy_5m.json",
+        "data/raw/etf_intraday/2026-12-23/shy_60m.json",
+        "data/raw/etf_intraday/2026-12-23/spy_1m.json",
+        "data/raw/etf_intraday/2026-12-23/spy_5m.json",
+        "data/raw/etf_intraday/2026-12-23/spy_60m.json",
+        "data/raw/etf_intraday/2026-12-23/vixy_1m.json",
+        "data/raw/etf_intraday/2026-12-23/vixy_5m.json",
+        "data/raw/etf_intraday/2026-12-23/vixy_60m.json",
+        "data/raw/etf_intraday/2026-12-23/xlk_1m.json",
+        "data/raw/etf_intraday/2026-12-23/xlk_5m.json",
+        "data/raw/etf_intraday/2026-12-23/xlk_60m.json"
+      ]
+    },
+    {
+      "path": "data/parquet/market_daily.parquet",
+      "bytes": 327425,
+      "sha256": "4053a2f920aa86185141d1e995a2b329944812a530efe9c12d65c13b707afc03",
+      "rows": 16915,
+      "columns": [
+        "date",
+        "DGS2",
+        "DGS10",
+        "VIXCLS",
+        "Mkt-RF",
+        "SMB",
+        "HML",
+        "RMW",
+        "CMA",
+        "RF"
+      ],
+      "sources": [
+        "data/raw/fred_daily.zip",
+        "data/raw/fama_french_daily.zip"
+      ]
+    },
+    {
+      "path": "data/parquet/kalshi_daily.parquet",
+      "bytes": 275344,
+      "sha256": "c03f49d7ea0d440cab4b57619c80333195b5b6fcb0ebe76801017e2f64fb3c40",
+      "rows": 7657,
+      "columns": [
+        "date",
+        "contract_preamble",
+        "expiry_date",
+        "daily_volume",
+        "mean",
+        "median",
+        "mode",
+        "skewness",
+        "kurtosis",
+        "variance",
+        "prob_-0.25",
+        "prob_0.00",
+        "prob_0.25",
+        "prob_0.50",
+        "prob_0.75",
+        "prob_1.00",
+        "prob_1.25",
+        "prob_1.50",
+        "prob_1.75",
+        "prob_2.00",
+        "prob_2.25",
+        "prob_2.50",
+        "prob_2.75",
+        "prob_3.00",
+        "prob_3.25",
+        "prob_3.50",
+        "prob_3.75",
+        "prob_4.00",
+        "prob_4.25",
+        "prob_4.50",
+        "prob_4.75",
+        "prob_5.00",
+        "prob_5.25",
+        "prob_5.50",
+        "prob_5.75",
+        "prob_6.00",
+        "prob_6.25",
+        "prob_6.50"
+      ],
+      "sources": [
+        "data/raw/daily_moments_fed_levels.csv",
+        "data/raw/daily_distributions_fed_levels.csv"
+      ]
+    },
+    {
+      "path": "data/parquet/kalshi_intraday_example.parquet",
+      "bytes": 8106,
+      "sha256": "b65d0611d89d066b30a468980d46b6efd6de0ddfc99cb212ed8c5f6f762231e5",
+      "rows": 83,
+      "columns": [
+        "ticker",
+        "interval_minutes",
+        "bar_start_utc",
+        "bar_start_et",
+        "price",
+        "yes_bid",
+        "yes_ask",
+        "volume",
+        "has_trade"
+      ],
+      "sources": [
+        "data/raw/kalshi_1m_example.json",
+        "data/raw/kalshi_60m_example.json"
+      ]
+    },
+    {
+      "path": "data/parquet/daily_eda_candidate.parquet",
+      "bytes": 94617,
+      "sha256": "585a9b43ee1475a417cd50a3dbc777359e3940be778e6efead9b56ce546e5fc0",
+      "rows": 1143,
+      "columns": [
+        "date",
+        "previous_equity_date",
+        "event",
+        "meeting_date",
+        "days_to_meeting",
+        "iwm_return_pct",
+        "spy_return_pct",
+        "relative_return_pp",
+        "market_excess_pct",
+        "yield2_change_bps",
+        "vix_change_points",
+        "kalshi_mean_rate_pct",
+        "kalshi_easing_bps",
+        "cpi_day",
+        "volume_today",
+        "volume_previous",
+        "timestamp_aligned"
+      ],
+      "sources": [
+        "data/processed/daily_eda_candidate.csv"
+      ]
+    },
+    {
+      "path": "data/parquet/candidate_dates_audit.parquet",
+      "bytes": 42782,
+      "sha256": "fc8296b5d234b02e0a7d08291bbd7e535b292bb75a82a89aaab95f6c6d269751",
+      "rows": 1143,
+      "columns": [
+        "date",
+        "previous_equity_date",
+        "event",
+        "meeting_date",
+        "cpi_day",
+        "source_mean_revision_bps",
+        "source_volume_today",
+        "source_volume_previous"
+      ],
+      "sources": [
+        "data/raw/candidate_dates.json"
+      ]
+    },
+    {
+      "path": "data/parquet/event_calendar.parquet",
+      "bytes": 4056,
+      "sha256": "4107611fc3ba266c34228d2fd469fae9aa971acf20fff81d118e2e4d3aa304f9",
+      "rows": 105,
+      "columns": [
+        "date",
+        "event",
+        "source_url"
+      ],
+      "sources": [
+        "config/event_calendar.json"
       ]
     }
   ]
