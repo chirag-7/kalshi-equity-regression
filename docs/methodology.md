@@ -69,6 +69,8 @@ Estimate Models 1–4 by standard ordinary least squares (OLS) on the exact same
 - **Validation (MSPR vs. MSE):** Split chronologically by complete FOMC meeting cycles (e.g., first 32 cycles for training, last 8 cycles for testing — never randomly split time-series data) and compare out-of-sample **MSPR** against training **MSE** (alongside out-of-sample $R^2$ and test vs. train variance).
 - **Timing caveat:** Because the collected daily Kalshi series uses UTC days (`timestamp_aligned=False`) rather than synchronized 16:00 ET equity closes, results on the daily panel should be interpreted transparently as observational UTC-panel associations. An insignificant incremental Kalshi coefficient or interaction is a valid inferential result.
 
+Robustness: p-values are also reported with HC3, meeting-clustered and Newey-West errors, residual autocorrelation is tested with Durbin-Watson and Breusch-Godfrey, and the results are in [robustness_results.md](robustness_results.md). The credit-spread sensitivity check has not been run because the collection has no credit-spread series.
+
 Completed technology-sector (`XLK - SPY`) results, diagnostics, and MSPR validation are in [`chirag/explanation/work_done_document.md`](../chirag/explanation/work_done_document.md).
 
 ## Economic motivation

@@ -23,7 +23,7 @@ The collected data is included in this repository. Open a file below and use **D
 | [Hourly regression panel](data/processed/hourly_panel.csv) | IWM, SPY and XLK returns with Kalshi revisions, SHY and VIXY over the same hourly intervals, December 2024 to October 2026 |
 | [All data as Parquet](data/parquet/) | Eight tables, including IWM, SPY and QQQ (Nasdaq-100) daily prices, and 1-minute, 5-minute and hourly bars for those and XLK, SHY and VIXY; see the data guide |
 
-See the [data guide and column definitions](data/README.md). The minute and hourly files are verified examples for one contract and one requested day, not a full intraday history of every Fed contract. The daily project dataset remains preliminary pending timestamp alignment and quote-quality checks.
+See the [data guide and column definitions](data/README.md). The minute and hourly files are verified examples for one contract and one requested day, not a full intraday history of every Fed contract. The full-period daily dataset uses UTC Kalshi readings; [`daily_synchronized.csv`](data/processed/daily_synchronized.csv) reads Kalshi at the equity close from December 2024.
 
 ## Current data
 
@@ -106,10 +106,12 @@ python -m unittest discover -s tests -v
 
 To fetch one daily source without replacing the others, name it with `--only`; for example, `python src/download_data.py --only qqq_daily.json` downloads the QQQ (Nasdaq-100 ETF) prices. To add the latest Yahoo 1-minute, 5-minute and hourly bars for IWM, SPY, QQQ, XLK, SHY and VIXY, run `python src/download_data.py --yahoo-intraday`, then `python src/build_parquet.py` to add them to the Parquet table; each run is saved in a new dated folder, so earlier downloads are kept. `python src/download_data.py --kalshi-fed-candles` downloads the Kalshi Fed-rate candles behind the hourly panel. To download only the minute and hourly example, run `python src/download_data.py --intraday-only`. Candle requests are divided into windows below the API's 5,000-period limit. The script reads the current historical cutoff to select the correct endpoint.
 
-The final-model command is:
+To build the daily panel with Kalshi read at the equity close (December 2024 onwards), run the four models on it and repeat the robustness checks:
 
 ```bash
-python src/fit_models.py --input data/processed/daily_synchronized.csv
+python src/build_aligned_daily.py
+python src/fit_models.py
+python src/robustness.py
 ```
 
-That synchronized file is a future estimation input, not an existing deliverable. The script intentionally rejects the preliminary EDA panel until timing and quality checks pass. All four models use the same observations and meeting-clustered uncertainty. The report has not been populated with speculative coefficients or significance claims.
+Results are summarised in [docs/robustness_results.md](docs/robustness_results.md).

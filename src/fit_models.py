@@ -1,6 +1,7 @@
 """Four pre-specified regressions, enabled only for a synchronized panel.
 
-No fitted results from the preliminary UTC daily panel are in this submission.
+OLS estimates with classical, HC3, meeting-clustered and Newey-West p-values.
+Build the input first with src/build_aligned_daily.py.
 """
 from pathlib import Path
 import argparse
@@ -8,6 +9,9 @@ import json
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
+
+import regression_analysis as ra
+from robustness import key_terms
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ["market_excess_pct", "yield2_change_bps", "vix_change_points"]
@@ -33,33 +37,22 @@ def validate(panel):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--input", type=Path, default=ROOT/"data/processed/daily_eda_candidate.csv")
+    parser.add_argument("--input", type=Path, default=ROOT/"data/processed/daily_synchronized.csv")
     args = parser.parse_args()
-    panel = pd.read_csv(args.input).sort_values("date")
+    panel = pd.read_csv(args.input).sort_values("date").reset_index(drop=True)
     validate(panel)
     panel["kalshi_cpi_interaction"] = panel.kalshi_easing_bps * panel.cpi_day
     out = ROOT/"reports/model_results"
     out.mkdir(exist_ok=True)
-    fits=[]
-    for i, columns in enumerate(SPECS, 1):
-        x = sm.add_constant(panel[columns], has_constant="add")
-        if np.linalg.matrix_rank(x) != x.shape[1]:
-            raise ValueError(f"Model {i} has a rank-deficient design matrix")
-        fit = sm.OLS(panel.relative_return_pp,x).fit(cov_type="cluster",cov_kwds={"groups":panel.event,"use_correction":True},use_t=True)
-        fits.append(fit)
-        (out/f"model_{i}.txt").write_text(fit.summary().as_text())
-        pd.DataFrame({"coefficient":fit.params,"standard_error":fit.bse,"p_value":fit.pvalues,
-                      "ci_low":fit.conf_int()[0],"ci_high":fit.conf_int()[1]}).to_csv(out/f"model_{i}_coefficients.csv")
-    tests = {}
-    for index, name in [(1,"kalshi_easing_bps"),(2,"cpi_day"),(3,"kalshi_cpi_interaction")]:
-        tests[f"model_{index+1}_added_term"] = str(fits[index].t_test(name+" = 0"))
-    tests["model_4_cpi_slope"] = str(fits[3].t_test("kalshi_easing_bps + kalshi_cpi_interaction = 0"))
-    (out/"robust_nested_tests.json").write_text(json.dumps(tests,indent=2))
-    # Descriptive robustness only: retain OLS with clustered uncertainty as the
-    # main inference. Huber's default SE is not a correction for time dependence.
+    fits, coefs, selection = ra.fit_models(panel, "relative_return_pp", ra.model_specs(BASE))
+    coefs.to_csv(out/"coefficients_classical.csv", index=False, float_format="%.6g")
+    selection.to_csv(out/"model_selection.csv", float_format="%.6g")
+    tests = pd.DataFrame(key_terms(panel, "relative_return_pp", BASE, "cpi_day"))
+    tests.to_csv(out/"key_tests.csv", index=False, float_format="%.6g")
+    # Descriptive robustness only. Huber's default SE is not a correction for time dependence.
     robust = sm.RLM(panel.relative_return_pp,sm.add_constant(panel[SPECS[3]],has_constant="add"),M=sm.robust.norms.HuberT()).fit()
-    robust.params.to_csv(out/"huber_sensitivity_coefficients.csv")
-    print("Saved the four models and cluster-robust term tests to",out)
+    robust.params.to_csv(out/"huber_sensitivity_coefficients.csv", header=["coefficient"])
+    print(tests.to_string(index=False))
 
 
 if __name__ == "__main__":

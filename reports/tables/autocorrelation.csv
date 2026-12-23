@@ -1,0 +1,9 @@
+sample,outcome,n,durbin_watson,bg_lags,bg_p
+"daily, UTC Kalshi",IWM-SPY,1143,1.97652,5,0.159257
+"daily, UTC Kalshi",XLK-SPY,1143,2.0121,5,0.083335
+"daily, UTC Kalshi, aligned dates",IWM-SPY,423,2.09847,5,0.19394
+"daily, UTC Kalshi, aligned dates",XLK-SPY,423,2.13115,5,0.045127
+"daily, aligned",IWM-SPY,423,2.10448,5,0.148704
+"daily, aligned",XLK-SPY,423,2.12722,5,0.0447514
+"hourly, all",IWM-SPY,3108,2.03118,7,0.320354
+"hourly, all",XLK-SPY,3108,2.01928,7,0.00312866
