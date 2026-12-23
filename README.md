@@ -2,7 +2,7 @@
 
 A STAT GU4205/GR5205 linear regression project. We ask whether changes in Kalshi's expected Fed rate add information about relative equity returns — for **small-cap stocks (`IWM` vs. `SPY`)** and **technology stocks (`XLK` vs. `SPY`)** — beyond conventional market measures, and whether the association differs on CPI release days.
 
-**[Read the submitted project description (PDF)](reports/project_description.pdf)** *(earlier draft: [Markdown](reports/project_description.md) / [Word](reports/project_description.docx))* | **[Tech sector analysis (`chirag/`)](chirag/explanation/work_done_document.md)**.
+**[Read the Final Project Report (PDF)](reports/final_project_report.pdf)** | **[Project Description (PDF)](reports/project_description.pdf)** *(earlier draft: [Markdown](reports/project_description.md) / [Word](reports/project_description.docx))* | **[Tech sector analysis (`chirag/`)](chirag/explanation/work_done_document.md)**.
 
 The description includes the research question, collected-data description, descriptive statistics, four commented plots, four nested models and objectives. Figure 3 shows three dimensions: meeting horizon, revision magnitude and trading volume.
 
