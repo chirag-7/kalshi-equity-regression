@@ -1,7 +1,9 @@
 """Download public inputs without API keys. Run from any directory."""
 from pathlib import Path
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 import argparse
+import gzip
 import hashlib
 import json
 import time
@@ -12,6 +14,7 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data/raw"
 BASE = "https://external-api.kalshi.com/trade-api/v2"
+NEW_YORK = ZoneInfo("America/New_York")
 
 
 def get_json(url):
@@ -59,6 +62,11 @@ def download_candles(ticker, series, start_ts, end_ts, interval):
         meta = get_json(BASE + f"/historical/markets/{ticker}")["market"]
     settled = meta.get("settlement_ts")
     archived = bool(settled and datetime.fromisoformat(settled.replace("Z", "+00:00")).timestamp() < cut)
+    return {"ticker": ticker, "candlesticks": fetch_candles(ticker, series, start_ts, end_ts, interval, archived)}
+
+
+def fetch_candles(ticker, series, start_ts, end_ts, interval, archived):
+    """All candles in [start_ts, end_ts], requested in windows below the 5,000-period limit."""
     rows = {}
     step = 4990 * interval * 60
     for lo in range(start_ts, end_ts, step):
@@ -67,7 +75,77 @@ def download_candles(ticker, series, start_ts, end_ts, interval):
         for row in data.get("candlesticks", []):
             rows[row["end_period_ts"]] = row
         time.sleep(.15)
-    return {"ticker": ticker, "candlesticks": [rows[t] for t in sorted(rows)]}
+    return [rows[t] for t in sorted(rows)]
+
+
+# Fed-rate events for the hourly regression: the meetings inside Yahoo's hourly ETF window and the
+# event calendar. The KXFED series lists both the older FED-25JAN style and the newer KXFED-26JAN style.
+FED_MEETINGS = ("2025-01-29", "2026-10-28")
+MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+
+
+def iso_ts(text):
+    return int(datetime.fromisoformat(text.replace("Z", "+00:00")).timestamp())
+
+
+def download_kalshi_fed_candles(first=FED_MEETINGS[0], last=FED_MEETINGS[1]):
+    """Save every strike of each Fed-rate event: hourly candles over the market's life and
+    1-minute candles while the event is the next meeting.
+
+    Kalshi sends a candle only when a price, quote or volume changes, so a quote holds until the
+    next candle. The hourly candles give each strike's quotes before the 1-minute window starts.
+    The 1-minute window runs from 15:00 New York time on the previous decision day to midnight
+    before the meeting. One gzip-compressed file per event goes to data/raw/kalshi_fed_candles/.
+    """
+    calendar = json.loads((ROOT / "config/event_calendar.json").read_text())["fomc_decision_dates"]
+    meetings = sorted(d for d in calendar if first <= d <= last)
+    events, cursor = {}, ""
+    while True:
+        page = get_json(BASE + "/events?series_ticker=KXFED&status=settled&limit=200" + (f"&cursor={cursor}" if cursor else ""))
+        for e in page["events"]:
+            prefix, code = e["event_ticker"].rsplit("-", 1)
+            if prefix in ("FED", "KXFED") and code[2:] in MONTHS:
+                events[(2000 + int(code[:2]), MONTHS.index(code[2:]) + 1)] = e["event_ticker"]
+        cursor = page.get("cursor")
+        if not cursor or not page["events"]:
+            break
+    folder = RAW / "kalshi_fed_candles"
+    folder.mkdir(parents=True, exist_ok=True)
+    log = []
+    for meeting in meetings:
+        day = datetime.fromisoformat(meeting)
+        event = events[(day.year, day.month)]
+        previous = calendar[calendar.index(meeting) - 1]
+        start = int(datetime.fromisoformat(previous + "T15:00").replace(tzinfo=NEW_YORK).timestamp())
+        end = int(day.replace(tzinfo=NEW_YORK).timestamp())
+        markets = get_json(BASE + f"/markets?event_ticker={event}&limit=200")["markets"]
+        archived = not markets  # settled before Kalshi's historical cutoff
+        if archived:
+            markets = get_json(BASE + f"/historical/markets?event_ticker={event}&limit=200")["markets"]
+        # Every strike pays if the upper bound ends above it. Early 2025 listings carry the strike
+        # only in the ticker ("FED-25JAN-T4.25", "Above 4.25%"), so read it from there.
+        for m in markets:
+            m["strike"] = float(m["ticker"].rsplit("-T", 1)[1])
+            assert m["yes_sub_title"] == f"Above {m['strike']:.2f}%", m["ticker"]
+        out = []
+        for m in sorted(markets, key=lambda m: m["strike"]):
+            keep = {k: m.get(k) for k in ("ticker", "strike", "yes_sub_title", "open_time", "close_time", "settlement_ts", "result")}
+            keep["hourly"] = fetch_candles(m["ticker"], "KXFED", iso_ts(m["open_time"]), end, 60, archived)
+            keep["minute"] = fetch_candles(m["ticker"], "KXFED", start, end, 1, archived)
+            out.append(keep)
+        now = datetime.now(timezone.utc)
+        obj = dict(event=event, meeting_date=meeting, previous_meeting_date=previous, archived=archived,
+                   minute_window_utc=[datetime.fromtimestamp(start, timezone.utc).isoformat(),
+                                      datetime.fromtimestamp(end, timezone.utc).isoformat()],
+                   retrieved_at_utc=now.isoformat(), markets=out)
+        payload = gzip.compress((json.dumps(obj) + "\n").encode(), mtime=0)
+        path = folder / f"{event}.json.gz"
+        path.write_bytes(payload)
+        minute = sum(len(m["minute"]) for m in out)
+        log.append(dict(file=str(path.relative_to(RAW)), markets=len(out), minute_candles=minute,
+                        hourly_candles=sum(len(m["hourly"]) for m in out), sha256=hashlib.sha256(payload).hexdigest()))
+        print("Downloaded", path.relative_to(RAW), len(out), "strikes,", minute, "minute candles", flush=True)
+    return log
 
 
 # Yahoo serves intraday bars only for a rolling window counted back from today:
@@ -75,8 +153,12 @@ def download_candles(ticker, series, start_ts, end_ts, interval):
 YAHOO_INTRADAY = {"1m": (30, 7), "5m": (60, 60), "60m": (730, 730)}
 
 
-def download_yahoo_intraday(tickers=("IWM", "SPY", "QQQ")):
+def download_yahoo_intraday(tickers=("IWM", "SPY", "QQQ", "XLK", "SHY", "VIXY")):
     """Save every intraday ETF bar Yahoo still serves, including pre-market and after-hours bars.
+
+    XLK is the technology sector ETF; SHY (1-3 year Treasuries) and VIXY (short-term VIX futures)
+    give rate and volatility measures on the same clock as the equity ETFs. Dividend dates come
+    with the bars.
 
     The window moves forward each day, so each run gets its own data/raw/etf_intraday/<UTC date>/
     folder and earlier runs are kept. build_parquet.py merges all of them.
@@ -92,7 +174,7 @@ def download_yahoo_intraday(tickers=("IWM", "SPY", "QQQ")):
             for lo in range(start, now, per_request * 86400):
                 hi = min(lo + per_request * 86400, now)
                 url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
-                       f"?period1={lo}&period2={hi}&interval={interval}&includePrePost=true")
+                       f"?period1={lo}&period2={hi}&interval={interval}&includePrePost=true&events=div")
                 responses.append(dict(url=url, chart=get_json(url)["chart"]))
                 time.sleep(.5)
             obj = dict(ticker=ticker, interval=interval, retrieved_at_unix=now,
@@ -115,12 +197,15 @@ def main():
                       help="download only these daily source files, e.g. qqq_daily.json; "
                            "other raw files and the intraday examples are left untouched")
     mode.add_argument("--yahoo-intraday", action="store_true",
-                      help="download only the IWM, SPY and QQQ 1-minute, 5-minute and hourly bars Yahoo "
-                           "still serves into a new dated folder; nothing else is touched")
+                      help="download only the IWM, SPY, QQQ, XLK, SHY and VIXY 1-minute, 5-minute and hourly "
+                           "bars Yahoo still serves into a new dated folder; nothing else is touched")
+    mode.add_argument("--kalshi-fed-candles", action="store_true",
+                      help="download only the hourly and 1-minute candles of every Fed-rate strike for the "
+                           "2025-2026 meetings used by the hourly regression; nothing else is touched")
     args = parser.parse_args()
     RAW.mkdir(parents=True, exist_ok=True)
-    if args.yahoo_intraday:
-        log = download_yahoo_intraday()
+    if args.yahoo_intraday or args.kalshi_fed_candles:
+        log = download_yahoo_intraday() if args.yahoo_intraday else download_kalshi_fed_candles()
         (ROOT / "data/metadata/latest_download.json").write_text(json.dumps({"retrieved_at_utc": datetime.now(timezone.utc).isoformat(), "files": log}, indent=2))
         return
     source = "https://kalshi-and-the-rise-of-macro-markets.s3.amazonaws.com"

@@ -221,9 +221,9 @@
     },
     {
       "path": "data/parquet/etf_intraday.parquet",
-      "bytes": 2763246,
-      "sha256": "9f4f2387e3e8d2bc34efc1ac8a49f0d0b1efdb38d88ccecfab06607f9f75c8ec",
-      "rows": 97510,
+      "bytes": 4755403,
+      "sha256": "b7ee55b7cd303cd87d0ed3229e6fe7c6d3abd0417e8f9c6722af44e562cddb0e",
+      "rows": 185271,
       "columns": [
         "ticker",
         "interval_minutes",
@@ -246,7 +246,25 @@
         "data/raw/etf_intraday/2026-12-14/qqq_60m.json",
         "data/raw/etf_intraday/2026-12-14/spy_1m.json",
         "data/raw/etf_intraday/2026-12-14/spy_5m.json",
-        "data/raw/etf_intraday/2026-12-14/spy_60m.json"
+        "data/raw/etf_intraday/2026-12-14/spy_60m.json",
+        "data/raw/etf_intraday/2026-12-23/iwm_1m.json",
+        "data/raw/etf_intraday/2026-12-23/iwm_5m.json",
+        "data/raw/etf_intraday/2026-12-23/iwm_60m.json",
+        "data/raw/etf_intraday/2026-12-23/qqq_1m.json",
+        "data/raw/etf_intraday/2026-12-23/qqq_5m.json",
+        "data/raw/etf_intraday/2026-12-23/qqq_60m.json",
+        "data/raw/etf_intraday/2026-12-23/shy_1m.json",
+        "data/raw/etf_intraday/2026-12-23/shy_5m.json",
+        "data/raw/etf_intraday/2026-12-23/shy_60m.json",
+        "data/raw/etf_intraday/2026-12-23/spy_1m.json",
+        "data/raw/etf_intraday/2026-12-23/spy_5m.json",
+        "data/raw/etf_intraday/2026-12-23/spy_60m.json",
+        "data/raw/etf_intraday/2026-12-23/vixy_1m.json",
+        "data/raw/etf_intraday/2026-12-23/vixy_5m.json",
+        "data/raw/etf_intraday/2026-12-23/vixy_60m.json",
+        "data/raw/etf_intraday/2026-12-23/xlk_1m.json",
+        "data/raw/etf_intraday/2026-12-23/xlk_5m.json",
+        "data/raw/etf_intraday/2026-12-23/xlk_60m.json"
       ]
     },
     {

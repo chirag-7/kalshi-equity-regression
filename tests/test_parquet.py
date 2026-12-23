@@ -25,7 +25,7 @@ class ParquetTables(unittest.TestCase):
 
     def test_intraday_bars(self):
         bars = pd.read_parquet(PARQUET / "etf_intraday.parquet")
-        self.assertEqual(set(bars.ticker), {"IWM", "SPY", "QQQ"})
+        self.assertEqual(set(bars.ticker), {"IWM", "SPY", "QQQ", "XLK", "SHY", "VIXY"})
         self.assertEqual(set(bars.interval_minutes), {1, 5, 60})
         self.assertFalse(bars.duplicated(["ticker", "interval_minutes", "bar_start_utc"]).any())
         self.assertTrue((bars.low <= bars[["open", "close"]].min(axis=1)).all())
